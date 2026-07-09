@@ -40,23 +40,39 @@ pub fn handle_initialize_bank(
     ctx: Context<InitializeBank>,
     lending_rate_bps: u64,
     bank_interest_cut_bps: u64,
+    feed_id: [u8; 32],
+    ltv_bps: u64,
+    liquidation_threshold_bps: u64,
 ) -> Result<()> {
     require!(lending_rate_bps <= BPS_SCALE, BankError::InvalidArguments);
     require!(
         bank_interest_cut_bps <= BPS_SCALE,
         BankError::InvalidArguments
     );
+    require!(ltv_bps <= BPS_SCALE, BankError::InvalidArguments);
+    require!(
+        liquidation_threshold_bps <= BPS_SCALE,
+        BankError::InvalidArguments
+    );
+    require!(
+        ltv_bps < liquidation_threshold_bps,
+        BankError::InvalidArguments
+    );
 
     ctx.accounts.bank.set_inner(Bank {
         authority: ctx.accounts.authority.key(),
+        mint_decimals: ctx.accounts.mint.decimals,
         total_deposited: 0,
         total_deposit_shares: 0,
         total_borrowed: 0,
         total_borrow_shares: 0,
-        total_bank_cut: 0,
         lending_rate_bps,
+        total_bank_cut: 0,
         bank_interest_cut_bps,
         last_update: Clock::get()?.unix_timestamp,
+        feed_id,
+        ltv_bps,
+        liquidation_threshold_bps,
         bump: ctx.bumps.bank,
     });
     Ok(())

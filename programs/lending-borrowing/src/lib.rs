@@ -1,5 +1,6 @@
 pub mod constants;
 pub mod error;
+pub mod health;
 pub mod helpers;
 pub mod instructions;
 pub mod state;
@@ -8,6 +9,7 @@ use anchor_lang::prelude::*;
 
 pub use constants::*;
 pub use error::*;
+pub use health::*;
 pub use helpers::*;
 pub use instructions::*;
 pub use state::*;
@@ -22,11 +24,17 @@ pub mod lending_borrowing {
         ctx: Context<InitializeBank>,
         lending_rate_bps: u64,
         bank_interest_cut_bps: u64,
+        feed_id: [u8; 32],
+        ltv_bps: u64,
+        liquidation_threshold_bps: u64,
     ) -> Result<()> {
         crate::instructions::initialize_bank::handle_initialize_bank(
             ctx,
             lending_rate_bps,
             bank_interest_cut_bps,
+            feed_id,
+            ltv_bps,
+            liquidation_threshold_bps,
         )
     }
 

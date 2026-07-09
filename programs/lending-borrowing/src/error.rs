@@ -26,4 +26,14 @@ pub enum BankError {
     RepayTooSmall,
     #[msg("Invalid repay")]
     InvalidRepay,
+    #[msg("Invalid price")]
+    InvalidPrice,
+    #[msg("Unreliable price")]
+    UnreliablePrice,
+    #[msg("Too many position")]
+    TooManyPosition,
+    #[msg("Missing account")]
+    MissingAccount,
+    #[msg("Insufficient collateral")]
+    InsufficientCollateral,
 }
