@@ -18,8 +18,16 @@ declare_id!("7mc9wGJUwF4Fc89EL3rc5etnFrY3WWzb6pPSmfSBxA9e");
 pub mod lending_borrowing {
     use super::*;
 
-    pub fn initialize_bank(ctx: Context<InitializeBank>) -> Result<()> {
-        crate::instructions::initialize_bank::handle_initialize_bank(ctx)
+    pub fn initialize_bank(
+        ctx: Context<InitializeBank>,
+        lending_rate_bps: u64,
+        bank_interest_cut_bps: u64,
+    ) -> Result<()> {
+        crate::instructions::initialize_bank::handle_initialize_bank(
+            ctx,
+            lending_rate_bps,
+            bank_interest_cut_bps,
+        )
     }
 
     pub fn deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {

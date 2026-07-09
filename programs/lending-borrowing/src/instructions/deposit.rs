@@ -49,6 +49,8 @@ pub struct Deposit<'info> {
 pub fn handle_deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
     require!(amount > 0, BankError::InvalidArguments);
 
+    let now = Clock::get()?.unix_timestamp;
+
     let before_vault_balance = ctx.accounts.vault.amount;
     token_interface::transfer_checked(
         CpiContext::new(
@@ -74,7 +76,7 @@ pub fn handle_deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
     ctx.accounts.depositor_account.bump = ctx.bumps.depositor_account;
     ctx.accounts
         .bank
-        .deposit(amount_received, &mut ctx.accounts.depositor_account)?;
+        .deposit(now, amount_received, &mut ctx.accounts.depositor_account)?;
 
     Ok(())
 }

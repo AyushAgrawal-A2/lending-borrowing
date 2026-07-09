@@ -50,9 +50,11 @@ pub struct Withdraw<'info> {
 }
 
 pub fn handle_withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
+    let now = Clock::get()?.unix_timestamp;
+
     ctx.accounts
         .bank
-        .withdraw(amount, &mut ctx.accounts.depositor_account)?;
+        .withdraw(now, amount, &mut ctx.accounts.depositor_account)?;
 
     let mint_address = ctx.accounts.mint.key();
     let seeds = [BANK_SEED, mint_address.as_ref(), &[ctx.accounts.bank.bump]];
