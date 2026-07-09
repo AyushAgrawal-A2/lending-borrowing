@@ -1,11 +1,14 @@
 pub mod constants;
 pub mod error;
+pub mod helpers;
 pub mod instructions;
 pub mod state;
 
 use anchor_lang::prelude::*;
 
 pub use constants::*;
+pub use error::*;
+pub use helpers::*;
 pub use instructions::*;
 pub use state::*;
 
@@ -15,7 +18,15 @@ declare_id!("7mc9wGJUwF4Fc89EL3rc5etnFrY3WWzb6pPSmfSBxA9e");
 pub mod lending_borrowing {
     use super::*;
 
-    pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
-        crate::instructions::initialize::handle_initialize(ctx)
+    pub fn initialize_bank(ctx: Context<InitializeBank>) -> Result<()> {
+        crate::instructions::initialize_bank::handle_initialize_bank(ctx)
+    }
+
+    pub fn deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
+        crate::instructions::deposit::handle_deposit(ctx, amount)
+    }
+
+    pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
+        crate::instructions::withdraw::handle_withdraw(ctx, amount)
     }
 }
