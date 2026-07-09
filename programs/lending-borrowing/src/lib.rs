@@ -37,4 +37,12 @@ pub mod lending_borrowing {
     pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
         crate::instructions::withdraw::handle_withdraw(ctx, amount)
     }
+
+    pub fn borrow(ctx: Context<Borrow>, amount: u64) -> Result<()> {
+        crate::instructions::borrow::handle_borrow(ctx, amount)
+    }
+
+    pub fn repay(ctx: Context<Repay>, amount: u64) -> Result<()> {
+        crate::instructions::repay::handle_repay(ctx, amount)
+    }
 }

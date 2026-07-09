@@ -7,6 +7,9 @@ pub const BANK_SEED: &[u8] = b"bank";
 pub const DEPOSIT_SEED: &[u8] = b"deposit";
 
 #[constant]
+pub const BORROW_SEED: &[u8] = b"borrow";
+
+#[constant]
 pub const BPS_SCALE: u64 = 10_000;
 
 #[constant]

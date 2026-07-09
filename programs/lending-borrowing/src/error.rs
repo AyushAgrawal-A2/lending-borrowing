@@ -18,4 +18,12 @@ pub enum BankError {
     WithdrawalTooSmall,
     #[msg("Invalid withdrawal")]
     InvalidWithdrawal,
+    #[msg("InsufficientLiquidity")]
+    InsufficientLiquidity,
+    #[msg("Borrow too small")]
+    BorrowTooSmall,
+    #[msg("Repay too small")]
+    RepayTooSmall,
+    #[msg("Invalid repay")]
+    InvalidRepay,
 }

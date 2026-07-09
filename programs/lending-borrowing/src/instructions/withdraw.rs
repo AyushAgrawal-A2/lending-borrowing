@@ -4,7 +4,7 @@ use anchor_spl::{
     token_interface::{self, Mint, TokenAccount, TokenInterface},
 };
 
-use crate::{Bank, DepositAccount, BANK_SEED, DEPOSIT_SEED};
+use crate::{Bank, BankError, DepositAccount, BANK_SEED, DEPOSIT_SEED};
 
 #[derive(Accounts)]
 pub struct Withdraw<'info> {
@@ -50,6 +50,11 @@ pub struct Withdraw<'info> {
 }
 
 pub fn handle_withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
+    require!(
+        amount <= ctx.accounts.vault.amount,
+        BankError::InsufficientLiquidity
+    );
+
     let now = Clock::get()?.unix_timestamp;
 
     ctx.accounts
