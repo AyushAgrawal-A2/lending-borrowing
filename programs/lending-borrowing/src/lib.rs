@@ -27,6 +27,7 @@ pub mod lending_borrowing {
         feed_id: [u8; 32],
         ltv_bps: u64,
         liquidation_threshold_bps: u64,
+        liquidation_bonus_bps: u64,
     ) -> Result<()> {
         crate::instructions::initialize_bank::handle_initialize_bank(
             ctx,
@@ -35,6 +36,7 @@ pub mod lending_borrowing {
             feed_id,
             ltv_bps,
             liquidation_threshold_bps,
+            liquidation_bonus_bps,
         )
     }
 
@@ -42,15 +44,19 @@ pub mod lending_borrowing {
         crate::instructions::deposit::handle_deposit(ctx, amount)
     }
 
-    pub fn withdraw(ctx: Context<Withdraw>, amount: u64) -> Result<()> {
+    pub fn withdraw<'a>(ctx: Context<'a, Withdraw<'a>>, amount: u64) -> Result<()> {
         crate::instructions::withdraw::handle_withdraw(ctx, amount)
     }
 
-    pub fn borrow(ctx: Context<Borrow>, amount: u64) -> Result<()> {
+    pub fn borrow<'a>(ctx: Context<'a, Borrow<'a>>, amount: u64) -> Result<()> {
         crate::instructions::borrow::handle_borrow(ctx, amount)
     }
 
     pub fn repay(ctx: Context<Repay>, amount: u64) -> Result<()> {
         crate::instructions::repay::handle_repay(ctx, amount)
+    }
+
+    pub fn liquidate<'a>(ctx: Context<'a, Liquidate<'a>>, repay_amount: u64) -> Result<()> {
+        crate::instructions::liquidate::handle_liquidate(ctx, repay_amount)
     }
 }

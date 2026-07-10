@@ -22,6 +22,7 @@ pub struct Bank {
     pub feed_id: [u8; 32],
     pub ltv_bps: u64,
     pub liquidation_threshold_bps: u64,
+    pub liquidation_bonus_bps: u64,
 
     pub bump: u8,
 }

@@ -43,6 +43,7 @@ pub fn handle_initialize_bank(
     feed_id: [u8; 32],
     ltv_bps: u64,
     liquidation_threshold_bps: u64,
+    liquidation_bonus_bps: u64,
 ) -> Result<()> {
     require!(lending_rate_bps <= BPS_SCALE, BankError::InvalidArguments);
     require!(
@@ -52,6 +53,10 @@ pub fn handle_initialize_bank(
     require!(ltv_bps <= BPS_SCALE, BankError::InvalidArguments);
     require!(
         liquidation_threshold_bps <= BPS_SCALE,
+        BankError::InvalidArguments
+    );
+    require!(
+        liquidation_bonus_bps <= BPS_SCALE,
         BankError::InvalidArguments
     );
     require!(
@@ -73,6 +78,7 @@ pub fn handle_initialize_bank(
         feed_id,
         ltv_bps,
         liquidation_threshold_bps,
+        liquidation_bonus_bps,
         bump: ctx.bumps.bank,
     });
     Ok(())

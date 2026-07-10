@@ -20,3 +20,6 @@ pub const MAX_CONF_BPS: u64 = 200;
 
 #[constant]
 pub const PRICE_DECIMALS: u8 = 6;
+
+#[constant]
+pub const CLOSE_FACTOR_BPS: u64 = 5_000;

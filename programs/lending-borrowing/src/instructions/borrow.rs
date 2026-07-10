@@ -52,7 +52,7 @@ pub struct Borrow<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn handle_borrow(ctx: Context<Borrow>, amount: u64) -> Result<()> {
+pub fn handle_borrow<'a>(ctx: Context<'a, Borrow<'a>>, amount: u64) -> Result<()> {
     require!(
         amount <= ctx.accounts.vault.amount,
         BankError::InsufficientLiquidity
@@ -70,9 +70,11 @@ pub fn handle_borrow(ctx: Context<Borrow>, amount: u64) -> Result<()> {
 
     let health = HealthResult::get_portfolio_health(
         &ctx.accounts.user_account,
-        &ctx.accounts.bank,
-        ctx.accounts.bank.key(),
-        &ctx.accounts.price_update,
+        &[(
+            ctx.accounts.bank.key(),
+            &ctx.accounts.bank,
+            &ctx.accounts.price_update,
+        )],
         ctx.remaining_accounts,
         &clock,
     )?;

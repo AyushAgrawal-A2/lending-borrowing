@@ -36,4 +36,6 @@ pub enum BankError {
     MissingAccount,
     #[msg("Insufficient collateral")]
     InsufficientCollateral,
+    #[msg("Position is healthy")]
+    HealthyPosition,
 }

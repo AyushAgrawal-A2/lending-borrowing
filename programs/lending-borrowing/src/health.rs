@@ -35,6 +35,19 @@ pub fn token_value(amount: u64, mint_decimals: u8, price: u128, expo: i32) -> Re
     }
 }
 
+pub fn value_to_token(value: u128, mint_decimals: u8, price: u128, expo: i32) -> Result<u64> {
+    require!(price > 0, BankError::InvalidPrice);
+    let del_expo = expo - (mint_decimals as i32) + (PRICE_DECIMALS as i32);
+    let scaled = if del_expo <= 0 {
+        value
+            .checked_mul(10u128.pow((-del_expo) as u32))
+            .ok_or(BankError::Overflow)?
+    } else {
+        value / 10u128.pow(del_expo as u32)
+    };
+    u64::try_from(scaled / price).map_err(|_| BankError::Overflow.into())
+}
+
 #[derive(Default)]
 pub struct HealthResult {
     pub ltv_collateral: u128,
@@ -92,9 +105,7 @@ impl HealthResult {
 
     pub fn get_portfolio_health<'info>(
         user: &UserAccount,
-        bank: &Bank,
-        bank_address: Pubkey,
-        price_update: &Account<PriceUpdateV2>,
+        active_banks: &[(Pubkey, &Bank, &Account<'info, PriceUpdateV2>)],
         remaining: &'info [AccountInfo<'info>],
         clock: &Clock,
     ) -> Result<HealthResult> {
@@ -103,8 +114,8 @@ impl HealthResult {
             if position.deposit_shares == 0 && position.borrow_shares == 0 {
                 continue;
             }
-            if position.bank == bank_address {
-                health_result.add_position(position, bank, price_update, clock)?;
+            if let Some(entry) = active_banks.iter().find(|entry| entry.0 == position.bank) {
+                health_result.add_position(position, entry.1, entry.2, clock)?;
             } else {
                 let (mut bank, price_update) =
                     find_bank_price_update_pair(remaining, position.bank)?;
