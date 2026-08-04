@@ -59,4 +59,8 @@ pub mod lending_borrowing {
     pub fn liquidate<'a>(ctx: Context<'a, Liquidate<'a>>, repay_amount: u64) -> Result<()> {
         crate::instructions::liquidate::handle_liquidate(ctx, repay_amount)
     }
+
+    pub fn withdraw_bank_cut(ctx: Context<WithdrawBankCut>, amount: u64) -> Result<()> {
+        crate::instructions::withdraw_bank_cut::handle_withdraw_bank_cut(ctx, amount)
+    }
 }

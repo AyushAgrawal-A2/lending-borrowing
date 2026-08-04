@@ -38,4 +38,6 @@ pub enum BankError {
     InsufficientCollateral,
     #[msg("Position is healthy")]
     HealthyPosition,
+    #[msg("Unauthorized")]
+    Unauthorized,
 }

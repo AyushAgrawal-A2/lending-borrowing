@@ -3,8 +3,9 @@ use anchor_spl::{
     associated_token::AssociatedToken,
     token_interface::{Mint, TokenAccount, TokenInterface},
 };
+use pyth_solana_receiver_sdk::price_update::PriceUpdateV2;
 
-use crate::{Bank, BankError, BANK_SEED, BPS_SCALE};
+use crate::{get_price, Bank, BankError, BANK_SEED, BPS_SCALE};
 
 #[derive(Accounts)]
 pub struct InitializeBank<'info> {
@@ -30,6 +31,14 @@ pub struct InitializeBank<'info> {
         associated_token::token_program = token_program
     )]
     pub vault: InterfaceAccount<'info, TokenAccount>,
+
+    pub price_update: Account<'info, PriceUpdateV2>,
+
+    #[account(constraint = program.programdata_address()? == Some(program_data.key()) @ BankError::Unauthorized)]
+    pub program: Program<'info, crate::program::LendingBorrowing>,
+
+    #[account(constraint = program_data.upgrade_authority_address == Some(authority.key()) @ BankError::Unauthorized)]
+    pub program_data: Account<'info, ProgramData>,
 
     pub associated_token_program: Program<'info, AssociatedToken>,
     pub token_program: Interface<'info, TokenInterface>,
@@ -64,6 +73,13 @@ pub fn handle_initialize_bank(
         BankError::InvalidArguments
     );
 
+    let clock = Clock::get()?;
+
+    // The feed must resolve against the provided price update account: this proves
+    // the feed id exists, is live (fresh, positive price, bounded confidence), and
+    // that the caller wired the right oracle for it.
+    get_price(&ctx.accounts.price_update, &clock, &feed_id)?;
+
     ctx.accounts.bank.set_inner(Bank {
         authority: ctx.accounts.authority.key(),
         mint_decimals: ctx.accounts.mint.decimals,
@@ -74,7 +90,7 @@ pub fn handle_initialize_bank(
         lending_rate_bps,
         total_bank_cut: 0,
         bank_interest_cut_bps,
-        last_update: Clock::get()?.unix_timestamp,
+        last_update: clock.unix_timestamp,
         feed_id,
         ltv_bps,
         liquidation_threshold_bps,

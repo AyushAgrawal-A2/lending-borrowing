@@ -233,5 +233,42 @@ pub fn handle_liquidate<'a>(ctx: Context<'a, Liquidate<'a>>, repay_amount: u64) 
         .checked_add(seize_shares)
         .ok_or(BankError::Overflow)?;
 
+    // Bad-debt floor: if the borrower has no collateral left in any position, the
+    // rest of their debt in this bank can never be recovered by liquidation. Write
+    // it off against the debt bank's depositors instead of leaving unbacked debt on
+    // the books (which would inflate the borrow index for everyone else forever).
+    let has_collateral_left = ctx
+        .accounts
+        .borrower_account
+        .position
+        .iter()
+        .any(|p| p.deposit_shares > 0);
+    if !has_collateral_left {
+        let debt_bank = &mut ctx.accounts.debt_bank;
+        let borrower_debt_position = ctx.accounts.borrower_account.position_mut(debt_bank_key)?;
+        let bad_shares = borrower_debt_position.borrow_shares;
+        if bad_shares > 0 {
+            let bad_debt = mul_div_ceil(
+                bad_shares,
+                debt_bank.total_borrowed,
+                debt_bank.total_borrow_shares,
+            )?
+            .min(debt_bank.total_borrowed);
+
+            borrower_debt_position.borrow_shares = 0;
+            debt_bank.total_borrow_shares = debt_bank
+                .total_borrow_shares
+                .checked_sub(bad_shares)
+                .ok_or(BankError::Underflow)?;
+            debt_bank.total_borrowed = debt_bank
+                .total_borrowed
+                .checked_sub(bad_debt)
+                .ok_or(BankError::Underflow)?;
+            // Socialize the shortfall across the debt bank's depositors, floored at
+            // zero so the write-off itself can never underflow.
+            debt_bank.total_deposited = debt_bank.total_deposited.saturating_sub(bad_debt);
+        }
+    }
+
     Ok(())
 }
